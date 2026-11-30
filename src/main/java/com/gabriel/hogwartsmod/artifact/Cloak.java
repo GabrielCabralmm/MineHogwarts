@@ -27,6 +27,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = HogwartsMod.MOD_ID)
 public final class Cloak {
     private static final String KEY = "HogwartsCapa";
+    private static final int DRAPE_TICKS = 24;
+    private static final java.util.Map<java.util.UUID, Integer> DRAPING = new java.util.HashMap<>();
 
     private Cloak() {
     }
@@ -41,16 +43,25 @@ public final class Cloak {
     }
 
     public static void toggle(ServerPlayer player) {
+        if (DRAPING.containsKey(player.getUUID())) {
+            return;
+        }
         if (isActive(player)) {
             set(player, false, "message.hogwartsmod.cloak_off");
+            com.gabriel.hogwartsmod.network.ModNetwork.playAnimation(player, "capa_tirar");
         } else if (wears(player)) {
-            set(player, true, "message.hogwartsmod.cloak_on");
+            DRAPING.put(player.getUUID(), 0);
+            com.gabriel.hogwartsmod.network.ModNetwork.playAnimation(player, "capa_vestir");
+            player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.9f, 0.8f);
         } else {
             player.displayClientMessage(Component.translatable("message.hogwartsmod.cloak_missing").withStyle(ChatFormatting.GRAY), true);
         }
     }
 
     public static void reveal(Player player) {
+        if (player instanceof ServerPlayer sp && DRAPING.remove(sp.getUUID()) != null) {
+            com.gabriel.hogwartsmod.network.ModNetwork.playAnimation(sp, "");
+        }
         if (player instanceof ServerPlayer sp && isActive(sp)) {
             set(sp, false, "message.hogwartsmod.cloak_revealed");
         }
@@ -87,7 +98,15 @@ public final class Cloak {
 
     @SubscribeEvent
     public static void tick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || !isActive(player)) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        Integer drape = DRAPING.get(player.getUUID());
+        if (drape != null) {
+            drape(player, drape + 1);
+            return;
+        }
+        if (!isActive(player)) {
             return;
         }
         if (!wears(player) || !player.isAlive()) {
@@ -96,6 +115,34 @@ public final class Cloak {
         }
         if (player.tickCount % 20 == 0) {
             refresh(player);
+        }
+    }
+
+    // -- Puxando a capa invisível por cima do corpo
+
+    private static void drape(ServerPlayer player, int tick) {
+        if (!wears(player) || !player.isAlive()) {
+            DRAPING.remove(player.getUUID());
+            return;
+        }
+        DRAPING.put(player.getUUID(), tick);
+        ServerLevel level = player.serverLevel();
+        var random = level.getRandom();
+        if (tick >= 8) {
+            float t = (tick - 8) / (float) (DRAPE_TICKS - 8);
+            double y = player.getY() + 2.1 - t * 2.1;
+            for (int i = 0; i < 10; i++) {
+                double ang = random.nextDouble() * Math.PI * 2;
+                Vec3 p = new Vec3(player.getX() + Math.cos(ang) * 0.42, y + random.nextGaussian() * 0.05, player.getZ() + Math.sin(ang) * 0.42);
+                SpellFx.particle(level, ModParticles.SPARK.get(), random.nextBoolean() ? 0xE8F0FF : 0xB8C8E8, 0.06f, 14, p, new Vec3(0, -0.015, 0));
+            }
+        }
+        if (tick == 12) {
+            level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_ELYTRA, SoundSource.PLAYERS, 0.8f, 1.5f);
+        }
+        if (tick >= DRAPE_TICKS) {
+            DRAPING.remove(player.getUUID());
+            set(player, true, "message.hogwartsmod.cloak_on");
         }
     }
 
