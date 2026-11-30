@@ -197,7 +197,7 @@ public final class HiRes {
         RenderSystem.disableBlend();
     }
 
-    private static BufferedImage loadSource(ResourceLocation source) {
+    public static BufferedImage loadSource(ResourceLocation source) {
         String key = source.toString();
         if (SOURCES.containsKey(key)) {
             return SOURCES.get(key);
@@ -242,7 +242,7 @@ public final class HiRes {
 
     // -- Texto
 
-    private static Font font(Style style, float pixelSize) {
+    public static Font font(Style style, float pixelSize) {
         Font base = FONTS.computeIfAbsent(style, s -> {
             ResourceLocation location = ResourceLocation.fromNamespaceAndPath(HogwartsMod.MOD_ID, "font/" + s.file);
             Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(location);

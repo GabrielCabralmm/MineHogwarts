@@ -4,7 +4,6 @@ import com.gabriel.hogwartsmod.client.gui.SpellIcons;
 import com.gabriel.hogwartsmod.magic.MagicData;
 import com.gabriel.hogwartsmod.spell.Spell;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
@@ -13,18 +12,16 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 public final class MagicHud implements IGuiOverlay {
     public static final MagicHud INSTANCE = new MagicHud();
 
-    private static final int PARCHMENT = 0xE0ECDCB6;
-    private static final int EDGE = 0xFF5C3A22;
-    private static final int GOLD = 0xFFBE8C28;
-    private static final int COOLDOWN = 0xA0281E14;
-    private static final int RESERVE = 0xFF5A96E6;
-    private static final int BAR_BACK = 0xB0281E14;
-    private static final int SLOT = 18;
-    private static final int GAP = 2;
     private static final int MARGIN = 4;
 
     private MagicHud() {
     }
+
+    private static final int W = 116;
+    private static final int BAND_H = 30;
+    private static final int TOP = 15;
+    private final com.gabriel.hogwartsmod.client.gui.HiRes.Canvas canvas = new com.gabriel.hogwartsmod.client.gui.HiRes.Canvas();
+    private String drawn = "";
 
     @Override
     public void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
@@ -37,87 +34,138 @@ public final class MagicHud implements IGuiOverlay {
         if (data == null) {
             return;
         }
-        Font font = mc.font;
+        int ch = BAND_H + TOP + 22;
+        int x = MARGIN - 1;
+        int y = height - MARGIN + 1 - ch;
         if (player.getVehicle() instanceof com.gabriel.hogwartsmod.entity.FlyingMount broom) {
-            renderBroom(mc, g, font, broom, height);
+            renderBroom(mc, g, broom, x, height);
             return;
         }
         long now = player.level().getGameTime();
-        int totalWidth = MagicData.SLOT_COUNT * (SLOT + GAP) - GAP;
-        int barY = height - MARGIN - 4;
-        int nameY = barY - 11;
-        int slotY = nameY - 2 - SLOT;
-
+        double scale = canvas.scale();
+        StringBuilder key = new StringBuilder().append(scale).append('|').append(data.getActiveSlot());
         for (int i = 0; i < MagicData.SLOT_COUNT; i++) {
-            int x = MARGIN + i * (SLOT + GAP);
-            boolean active = i == data.getActiveSlot();
-            g.fill(x, slotY, x + SLOT, slotY + SLOT, active ? GOLD : EDGE);
-            g.fill(x + 1, slotY + 1, x + SLOT - 1, slotY + SLOT - 1, PARCHMENT);
-            if (active) {
-                g.fill(x + 1, slotY + 1, x + SLOT - 1, slotY + 2, GOLD);
-                g.fill(x + 1, slotY + SLOT - 2, x + SLOT - 1, slotY + SLOT - 1, GOLD);
-                g.fill(x + 1, slotY + 1, x + 2, slotY + SLOT - 1, GOLD);
-                g.fill(x + SLOT - 2, slotY + 1, x + SLOT - 1, slotY + SLOT - 1, GOLD);
-            }
             Spell spell = data.getSlot(i);
-            if (spell == null) {
-                continue;
-            }
-            SpellIcons.draw(g, spell, x + 1, slotY + 1, 16);
-            int remaining = data.getCooldownRemaining(spell, now);
-            int total = data.getCooldownTotal(spell);
-            if (remaining > 0 && total > 0) {
-                int inner = SLOT - 2;
-                int filled = Math.max(1, Math.round(inner * (remaining / (float) total)));
-                g.fill(x + 1, slotY + 1 + inner - filled, x + SLOT - 1, slotY + SLOT - 1, COOLDOWN);
-                String seconds = String.valueOf((int) Math.ceil(remaining / 20.0));
-                g.drawString(font, seconds, x + (SLOT - font.width(seconds)) / 2 + 1, slotY + 5, 0xFFFFFFFF, true);
+            key.append('|').append(spell == null ? "-" : spell.getId());
+            if (spell != null) {
+                key.append(':').append(cooldownStep(data, spell, now));
             }
         }
-
-        int abilityY = slotY - 13;
         for (Spell ability : abilities(data)) {
-            int remaining = data.getCooldownRemaining(ability, now);
-            String key = keyFor(ability);
-            String label = "[" + key + "] " + ability.getDisplayName().getString();
-            int w = 12 + 3 + font.width(label) + 4;
-            g.fill(MARGIN, abilityY, MARGIN + w, abilityY + 11, remaining > 0 ? 0x90281E14 : 0xC0281E14);
-            SpellIcons.draw(g, ability, MARGIN + 1, abilityY + 1, 9);
-            int color = remaining > 0 ? 0xFF8C8070 : 0xFFECDCB6;
-            g.drawString(font, label, MARGIN + 13, abilityY + 2, color, false);
-            if (remaining > 0) {
-                String seconds = (int) Math.ceil(remaining / 20.0) + "s";
-                g.drawString(font, seconds, MARGIN + w + 3, abilityY + 2, 0xFFECDCB6, true);
-            }
-            abilityY -= 13;
+            key.append('|').append(ability.getId()).append(':').append(cooldownStep(data, ability, now)).append(keyFor(ability));
         }
-
         Spell active = data.getActiveSpell();
-        if (active != null) {
-            g.drawString(font, active.getDisplayName(), MARGIN, nameY, 0xFFECDCB6, true);
-        }
-
         float max = data.getMaxReserve();
         float ratio = max <= 0 ? 0 : Math.max(0, Math.min(1, data.getReserve() / max));
-        g.fill(MARGIN, barY, MARGIN + totalWidth, barY + 4, BAR_BACK);
-        g.fill(MARGIN + 1, barY + 1, MARGIN + 1 + Math.round((totalWidth - 2) * ratio), barY + 3, RESERVE);
+        key.append('|').append(Math.round(ratio * W * scale)).append('|').append(active == null ? "-" : active.getId() + data.getMastery(active));
+        if (!key.toString().equals(drawn)) {
+            drawn = key.toString();
+            paint(data, now, ratio, ch);
+        }
+        canvas.draw(g, x, y, W + 4, ch);
+    }
+
+    private static String cooldownStep(MagicData data, Spell spell, long now) {
+        int remaining = data.getCooldownRemaining(spell, now);
+        int total = data.getCooldownTotal(spell);
+        if (remaining <= 0 || total <= 0) {
+            return "0";
+        }
+        return Math.round(remaining * 60f / total) + "/" + (int) Math.ceil(remaining / 20.0);
+    }
+
+    private void paint(MagicData data, long now, float ratio, int ch) {
+        java.awt.image.BufferedImage[] out = new java.awt.image.BufferedImage[1];
+        java.awt.Graphics2D g = canvas.begin(out, W + 4, ch);
+        double scale = canvas.scale();
+        g.scale(scale, scale);
+        float bx = 1, by = ch - BAND_H - 1;
+        HudPaint.band(g, bx, by, W, BAND_H, 0.88f);
+        for (int i = 0; i < MagicData.SLOT_COUNT; i++) {
+            float cx = bx + 13 + i * 18;
+            float cy = by + 11.5f;
+            boolean activeSlot = i == data.getActiveSlot();
+            float r = activeSlot ? 8.4f : 7.6f;
+            HudPaint.socket(g, cx, cy, r, activeSlot);
+            Spell spell = data.getSlot(i);
+            if (spell == null) {
+                HudPaint.emptySlot(g, cx, cy, r);
+                continue;
+            }
+            int remaining = data.getCooldownRemaining(spell, now);
+            int total = data.getCooldownTotal(spell);
+            HudPaint.icon(g, SpellIcons.texture(spell), cx, cy, r - 0.6f, scale, false);
+            if (remaining > 0 && total > 0) {
+                HudPaint.cooldown(g, cx, cy, r - 0.6f, remaining / (float) total, String.valueOf((int) Math.ceil(remaining / 20.0)));
+            }
+            if (activeSlot) {
+                java.awt.geom.Path2D tri = new java.awt.geom.Path2D.Float();
+                tri.moveTo(cx - 2f, by - 0.2f);
+                tri.lineTo(cx + 2f, by - 0.2f);
+                tri.lineTo(cx, by + 2.2f);
+                tri.closePath();
+                g.setColor(HudPaint.GOLD_LIGHT);
+                g.fill(tri);
+            }
+        }
+        HudPaint.gem(g, bx + 7, by + 24.5f, 3f, new java.awt.Color(150, 210, 255), new java.awt.Color(30, 70, 170));
+        HudPaint.bar(g, bx + 12, by + 22.5f, W - 17, 4, ratio, new java.awt.Color(140, 200, 255), new java.awt.Color(80, 140, 230), new java.awt.Color(36, 76, 170), -1);
+
+        float rowY = by - 12.5f;
+        float right = bx + W - 1;
+        java.util.List<Spell> abilities = abilities(data);
+        for (int k = 0; k < abilities.size(); k++) {
+            Spell ability = abilities.get(k);
+            float cx = right - 6 - k * 15;
+            float cy = rowY + 5.5f;
+            int remaining = data.getCooldownRemaining(ability, now);
+            int total = data.getCooldownTotal(ability);
+            HudPaint.socket(g, cx, cy, 5.6f, false);
+            HudPaint.icon(g, SpellIcons.texture(ability), cx, cy, 5.1f, scale, remaining > 0);
+            if (remaining > 0 && total > 0) {
+                HudPaint.cooldown(g, cx, cy, 5.1f, remaining / (float) total, String.valueOf((int) Math.ceil(remaining / 20.0)));
+            }
+            HudPaint.keycap(g, keyFor(ability), cx - 7.6f, cy + 1.4f, 5f);
+        }
+        float nameRight = right - abilities.size() * 15 - 2;
+        Spell active = data.getActiveSpell();
+        if (active != null) {
+            String name = active.getDisplayName().getString();
+            float size = 7f;
+            int pips = active.getMaxMastery();
+            float pipsW = pips * 3.2f;
+            float maxText = nameRight - bx - 2 - 12 - pipsW;
+            while (HudPaint.textWidth(g, name, com.gabriel.hogwartsmod.client.gui.HiRes.Style.BOLD, size) > maxText && name.length() > 3) {
+                name = name.substring(0, name.length() - 2) + "…";
+                name = name.replace("……", "…");
+            }
+            float tw = HudPaint.textWidth(g, name, com.gabriel.hogwartsmod.client.gui.HiRes.Style.BOLD, size);
+            float rw = tw + 12 + pipsW;
+            HudPaint.ribbon(g, bx + 1, rowY, rw, 11);
+            HudPaint.text(g, name, com.gabriel.hogwartsmod.client.gui.HiRes.Style.BOLD, size, bx + 5, rowY + 8f, HudPaint.INK);
+            int mastery = data.getMastery(active);
+            for (int p = 0; p < pips; p++) {
+                float px = bx + 6 + tw + 2 + p * 3.2f;
+                java.awt.geom.Path2D d = new java.awt.geom.Path2D.Float();
+                d.moveTo(px, rowY + 3.6f);
+                d.lineTo(px + 1.2f, rowY + 5.5f);
+                d.lineTo(px, rowY + 7.4f);
+                d.lineTo(px - 1.2f, rowY + 5.5f);
+                d.closePath();
+                g.setColor(p < mastery ? HudPaint.GOLD : new java.awt.Color(150, 108, 46, 90));
+                g.fill(d);
+            }
+        }
+        g.dispose();
+        canvas.end(out[0]);
     }
 
     // -- Vassoura
 
-    private static void renderBroom(Minecraft mc, GuiGraphics g, Font font, com.gabriel.hogwartsmod.entity.FlyingMount broom, int height) {
-        int totalWidth = MagicData.SLOT_COUNT * (SLOT + GAP) - GAP;
-        int barY = height - MARGIN - 4;
-        int labelY = barY - 11;
-        int left = MARGIN;
-        int right = left + totalWidth;
-        float ratio = Math.max(0, Math.min(1, broom.getStamina() / broom.getMaxStamina()));
-        net.minecraft.network.chat.Component stamina = net.minecraft.network.chat.Component.translatable("hud.hogwartsmod.broom_stamina");
-        g.drawString(font, stamina, left, labelY, 0xFFECDCB6, true);
-        g.fill(left, barY, right, barY + 4, BAR_BACK);
-        int filled = Math.round((totalWidth - 2) * ratio);
-        g.fill(left + 1, barY + 1, left + 1 + filled, barY + 3, 0xFFE6B43C);
+    private final com.gabriel.hogwartsmod.client.gui.HiRes.Canvas broomCanvas = new com.gabriel.hogwartsmod.client.gui.HiRes.Canvas();
+    private String broomDrawn = "";
 
+    private void renderBroom(Minecraft mc, GuiGraphics gg, com.gabriel.hogwartsmod.entity.FlyingMount broom, int x, int height) {
         boolean pilot = broom.getControllingPassenger() == mc.player;
         java.util.List<String[]> rows = new java.util.ArrayList<>();
         if (pilot) {
@@ -129,19 +177,50 @@ public final class MagicHud implements IGuiOverlay {
             }
         }
         rows.add(new String[]{ModKeys.BROOM_DISMOUNT.getTranslatedKeyMessage().getString(), broom.dismountKey()});
-        int y = labelY - 15;
+        float ratio = Math.max(0, Math.min(1, broom.getStamina() / broom.getMaxStamina()));
         boolean boosting = broom.isBoostPose();
+        int ch = 20 + 12 + rows.size() * 11 + 2;
+        double scale = broomCanvas.scale();
+        StringBuilder key = new StringBuilder().append(scale).append(boosting).append(Math.round(ratio * W * scale));
         for (String[] row : rows) {
-            String label = "[" + row[0].replace(" esquerdo", " esq.").replace(" direito", " dir.") + "] " + net.minecraft.network.chat.Component.translatable(row[1]).getString();
-            int w = font.width(label) + 7;
-            boolean lit = row[1].endsWith("boost") && boosting;
-            g.fill(left, y, left + w, y + 11, 0xC0281E14);
-            if (lit) {
-                g.fill(left, y, left + 1, y + 11, 0xFFE6B43C);
-            }
-            g.drawString(font, label, left + 4, y + 2, lit ? 0xFFE6B43C : 0xFFECDCB6, false);
-            y -= 13;
+            key.append('|').append(row[0]).append(row[1]);
         }
+        if (!key.toString().equals(broomDrawn)) {
+            broomDrawn = key.toString();
+            java.awt.image.BufferedImage[] out = new java.awt.image.BufferedImage[1];
+            java.awt.Graphics2D g = broomCanvas.begin(out, W + 4, ch);
+            g.scale(scale, scale);
+            float bx = 1, by = ch - 13;
+            HudPaint.band(g, bx, by, W, 12, 0.88f);
+            HudPaint.gem(g, bx + 7, by + 6, 2.6f, new java.awt.Color(255, 226, 130), new java.awt.Color(176, 110, 20));
+            HudPaint.bar(g, bx + 12, by + 4, W - 17, 4, ratio, new java.awt.Color(255, 226, 120), new java.awt.Color(230, 180, 60), new java.awt.Color(170, 110, 24), -1);
+            float rowY = by - 12;
+            String title = net.minecraft.network.chat.Component.translatable("hud.hogwartsmod.broom_stamina").getString();
+            float tw = HudPaint.textWidth(g, title, com.gabriel.hogwartsmod.client.gui.HiRes.Style.BOLD, 7f);
+            HudPaint.ribbon(g, bx + 1, rowY, tw + 12, 11);
+            HudPaint.text(g, title, com.gabriel.hogwartsmod.client.gui.HiRes.Style.BOLD, 7f, bx + 5, rowY + 8f, HudPaint.INK);
+            float y = rowY - 11;
+            for (String[] row : rows) {
+                String label = net.minecraft.network.chat.Component.translatable(row[1]).getString();
+                String k = row[0].replace(" esquerdo", " esq.").replace(" direito", " dir.");
+                boolean lit = row[1].endsWith("boost") && boosting;
+                float kw = HudPaint.keycapWidth(g, k, 7f);
+                float lw = HudPaint.textWidth(g, label, com.gabriel.hogwartsmod.client.gui.HiRes.Style.REGULAR, 6.6f);
+                java.awt.geom.RoundRectangle2D pill = new java.awt.geom.RoundRectangle2D.Float(bx + 1, y, kw + lw + 8, 9, 6, 6);
+                g.setColor(new java.awt.Color(38, 24, 14, 190));
+                g.fill(pill);
+                g.setStroke(new java.awt.BasicStroke(0.5f));
+                g.setColor(lit ? HudPaint.GOLD_LIGHT : new java.awt.Color(150, 108, 46, 170));
+                g.draw(pill);
+                HudPaint.keycap(g, k, bx + 2, y + 1, 7f);
+                HudPaint.text(g, label, com.gabriel.hogwartsmod.client.gui.HiRes.Style.REGULAR, 6.6f, bx + 5 + kw, y + 6.8f,
+                        lit ? HudPaint.GOLD_LIGHT : HudPaint.CREAM);
+                y -= 11;
+            }
+            g.dispose();
+            broomCanvas.end(out[0]);
+        }
+        broomCanvas.draw(gg, x, height - MARGIN + 1 - ch, W + 4, ch);
     }
 
     private static java.util.List<Spell> abilities(MagicData data) {
