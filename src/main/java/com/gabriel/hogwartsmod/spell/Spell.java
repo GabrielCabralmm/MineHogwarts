@@ -110,6 +110,13 @@ public abstract class Spell {
     public void onProjectileHit(SpellProjectileEntity projectile, LivingEntity target, @Nullable ServerPlayer caster) {
     }
 
+    public void onProjectileImpact(SpellProjectileEntity projectile, Vec3 at, @Nullable ServerPlayer caster, boolean blocked) {
+    }
+
+    public boolean bypassesShield() {
+        return false;
+    }
+
     public float getShieldDamage() {
         return 0f;
     }

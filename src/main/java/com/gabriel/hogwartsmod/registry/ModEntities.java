@@ -21,6 +21,13 @@ public final class ModEntities {
                     .updateInterval(1)
                     .build("spell_projectile"));
 
+    public static final RegistryObject<EntityType<com.gabriel.hogwartsmod.entity.ShieldDomeEntity>> SHIELD_DOME = ENTITIES.register("protego_maxima",
+            () -> EntityType.Builder.<com.gabriel.hogwartsmod.entity.ShieldDomeEntity>of(com.gabriel.hogwartsmod.entity.ShieldDomeEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f)
+                    .clientTrackingRange(10)
+                    .updateInterval(10)
+                    .build("protego_maxima"));
+
     public static final RegistryObject<EntityType<com.gabriel.hogwartsmod.creature.HippogriffEntity>> HIPPOGRIFF = ENTITIES.register("hipogrifo",
             () -> EntityType.Builder.<com.gabriel.hogwartsmod.creature.HippogriffEntity>of(com.gabriel.hogwartsmod.creature.HippogriffEntity::new, MobCategory.CREATURE)
                     .sized(2.0f, 2.6f)

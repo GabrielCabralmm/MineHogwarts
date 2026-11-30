@@ -35,6 +35,10 @@ public class WandItem extends Item {
         data.setWandStats(com.gabriel.hogwartsmod.wand.Wands.effective(player, stack));
         Spell spell = data.getActiveSpell();
         long now = level.getGameTime();
+        if (com.gabriel.hogwartsmod.spell.SpellEvents.isPetrified(player) || com.gabriel.hogwartsmod.spell.SpellEvents.isDominated(player)) {
+            notify(player, level, Component.translatable("message.hogwartsmod.cant_cast_bound"));
+            return InteractionResultHolder.fail(stack);
+        }
         if (spell == null) {
             notify(player, level, Component.translatable("message.hogwartsmod.no_spell"));
             return InteractionResultHolder.fail(stack);

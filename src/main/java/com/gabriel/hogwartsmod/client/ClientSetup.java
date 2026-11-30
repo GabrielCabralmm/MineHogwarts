@@ -51,6 +51,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(com.gabriel.hogwartsmod.registry.ModBlockEntities.CAULDRON.get(),
                 com.gabriel.hogwartsmod.client.potion.CauldronRenderer::new);
         event.registerEntityRenderer(ModEntities.SPELL_PROJECTILE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.SHIELD_DOME.get(), com.gabriel.hogwartsmod.client.render.ShieldDomeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.PULPIT.get(), PulpitRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HOUSE_DOOR.get(), com.gabriel.hogwartsmod.client.render.HouseDoorRenderer::new);
         event.registerEntityRenderer(ModEntities.PROFESSOR_NPC.get(), com.gabriel.hogwartsmod.client.npc.NpcRenderer::new);

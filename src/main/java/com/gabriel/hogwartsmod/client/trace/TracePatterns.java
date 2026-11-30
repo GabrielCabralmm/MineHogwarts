@@ -18,6 +18,17 @@ public final class TracePatterns {
         PATTERNS.put("incendio", flame());
         PATTERNS.put("arresto_momentum", wave());
         PATTERNS.put("aparatacao", vortex());
+        PATTERNS.put("wingardium_leviosa", new Path(0.1f, 0.6f).arc(0.3f, 0.6f, 0.2f, 180, 180).arc(0.66f, 0.6f, 0.16f, 180, -180).line(0.9f, 0.14f).build());
+        PATTERNS.put("alohomora", new Path(0.5f, 0.9f).line(0.5f, 0.46f).arc(0.5f, 0.3f, 0.16f, 90, 360).line(0.62f, 0.62f).line(0.72f, 0.56f).build());
+        PATTERNS.put("reparo", new Path(0.5f, 0.12f).arc(0.5f, 0.5f, 0.38f, 270, -300).line(0.5f, 0.5f).build());
+        PATTERNS.put("depulso", outSpiral());
+        PATTERNS.put("confringo", new Path(0.5f, 0.9f).line(0.5f, 0.5f).line(0.18f, 0.22f).line(0.5f, 0.38f).line(0.5f, 0.1f).line(0.66f, 0.36f).line(0.86f, 0.24f).build());
+        PATTERNS.put("petrificus_totalus", new Path(0.28f, 0.12f).line(0.28f, 0.86f).line(0.84f, 0.86f).line(0.84f, 0.5f).build());
+        PATTERNS.put("episkey", heart());
+        PATTERNS.put("protego_maxima", new Path(0.08f, 0.82f).arc(0.5f, 0.82f, 0.42f, 180, 180).line(0.08f, 0.82f).build());
+        PATTERNS.put("crucio", new Path(0.08f, 0.5f).line(0.22f, 0.2f).line(0.36f, 0.8f).line(0.5f, 0.2f).line(0.64f, 0.8f).line(0.78f, 0.2f).line(0.92f, 0.5f).build());
+        PATTERNS.put("imperio", infinity());
+        PATTERNS.put("avada_kedavra", new Path(0.18f, 0.9f).line(0.18f, 0.12f).line(0.82f, 0.88f).line(0.82f, 0.1f).build());
         PATTERNS.put("esquiva", new Path(0.12f, 0.78f).line(0.42f, 0.62f).arc(0.56f, 0.44f, 0.14f, 135, 300).line(0.9f, 0.3f).build());
     }
 
@@ -36,6 +47,38 @@ public final class TracePatterns {
             double angle = -t * Math.PI * 3;
             double r = 0.38 - 0.32 * t;
             path.line((float) (0.5 + Math.cos(angle) * r), (float) (0.5 + Math.sin(angle) * r));
+        }
+        return path.build();
+    }
+
+    private static float[][] outSpiral() {
+        Path path = new Path(0.5f, 0.5f);
+        for (int i = 1; i <= 180; i++) {
+            double t = i / 180.0;
+            double angle = t * Math.PI * 3;
+            double r = 0.04 + 0.34 * t;
+            path.line((float) (0.5 + Math.cos(angle) * r), (float) (0.5 + Math.sin(angle) * r));
+        }
+        return path.build();
+    }
+
+    private static float[][] heart() {
+        Path path = new Path(0.5f, 0.355f);
+        for (int i = 1; i <= 160; i++) {
+            double t = Math.PI * i / 80.0;
+            double x = 16 * Math.pow(Math.sin(t), 3);
+            double y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            path.line((float) (0.5 - x / 40.0), (float) (0.48 - y / 40.0));
+        }
+        return path.build();
+    }
+
+    private static float[][] infinity() {
+        Path path = new Path(0.88f, 0.5f);
+        for (int i = 1; i <= 160; i++) {
+            double t = Math.PI * 2 * i / 160.0;
+            double d = 1 + Math.sin(t) * Math.sin(t);
+            path.line((float) (0.5 + 0.38 * Math.cos(t) / d), (float) (0.5 + 0.38 * Math.sin(t) * Math.cos(t) / d));
         }
         return path.build();
     }

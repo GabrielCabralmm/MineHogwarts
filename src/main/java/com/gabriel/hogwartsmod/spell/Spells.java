@@ -26,6 +26,17 @@ public final class Spells {
     public static final AccioSpell ACCIO = register(new AccioSpell());
     public static final IncendioSpell INCENDIO = register(new IncendioSpell());
     public static final ArrestoMomentumSpell ARRESTO_MOMENTUM = register(new ArrestoMomentumSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.WingardiumLeviosaSpell WINGARDIUM_LEVIOSA = register(new com.gabriel.hogwartsmod.spell.impl.WingardiumLeviosaSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.AlohomoraSpell ALOHOMORA = register(new com.gabriel.hogwartsmod.spell.impl.AlohomoraSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.ReparoSpell REPARO = register(new com.gabriel.hogwartsmod.spell.impl.ReparoSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.DepulsoSpell DEPULSO = register(new com.gabriel.hogwartsmod.spell.impl.DepulsoSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.EpiskeySpell EPISKEY = register(new com.gabriel.hogwartsmod.spell.impl.EpiskeySpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.PetrificusTotalusSpell PETRIFICUS_TOTALUS = register(new com.gabriel.hogwartsmod.spell.impl.PetrificusTotalusSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.ConfringoSpell CONFRINGO = register(new com.gabriel.hogwartsmod.spell.impl.ConfringoSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.ProtegoMaximaSpell PROTEGO_MAXIMA = register(new com.gabriel.hogwartsmod.spell.impl.ProtegoMaximaSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.CrucioSpell CRUCIO = register(new com.gabriel.hogwartsmod.spell.impl.CrucioSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.ImperioSpell IMPERIO = register(new com.gabriel.hogwartsmod.spell.impl.ImperioSpell());
+    public static final com.gabriel.hogwartsmod.spell.impl.AvadaKedavraSpell AVADA_KEDAVRA = register(new com.gabriel.hogwartsmod.spell.impl.AvadaKedavraSpell());
     public static final EsquivaSpell ESQUIVA = register(new EsquivaSpell());
     public static final AparatacaoSpell APARATACAO = register(new AparatacaoSpell());
 

@@ -31,6 +31,7 @@ public class SpellProjectileEntity extends ThrowableProjectile {
             SynchedEntityData.defineId(SpellProjectileEntity.class, EntityDataSerializers.STRING);
     private static final int MAX_LIFETIME = 60;
     private boolean reflected;
+    private boolean blocked;
 
     public SpellProjectileEntity(EntityType<? extends SpellProjectileEntity> type, Level level) {
         super(type, level);
@@ -91,7 +92,7 @@ public class SpellProjectileEntity extends ThrowableProjectile {
             return;
         }
         ServerPlayer caster = getOwner() instanceof ServerPlayer sp ? sp : null;
-        if (living instanceof Player defender) {
+        if (living instanceof Player defender && !spell.bypassesShield()) {
             ProtegoSpell.BlockResult block = ProtegoSpell.tryBlock(defender, position(), spell.getCategory(), spell.getShieldDamage());
             if (block == ProtegoSpell.BlockResult.REFLECTED) {
                 setOwner(defender);
@@ -101,6 +102,7 @@ public class SpellProjectileEntity extends ThrowableProjectile {
                 return;
             }
             if (block != ProtegoSpell.BlockResult.NONE && spell.getCategory() != SpellCategory.FORCA) {
+                blocked = true;
                 return;
             }
         }
@@ -117,6 +119,7 @@ public class SpellProjectileEntity extends ThrowableProjectile {
             }
             Spell spell = getSpell();
             if (spell != null) {
+                spell.onProjectileImpact(this, result.getLocation(), getOwner() instanceof ServerPlayer sp ? sp : null, blocked);
                 SpellFx.impact(server, result.getLocation(), spell.getColor());
             }
             server.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.0f, 1.2f);
