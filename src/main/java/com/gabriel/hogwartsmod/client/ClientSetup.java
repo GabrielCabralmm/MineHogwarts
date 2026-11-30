@@ -29,6 +29,9 @@ public final class ClientSetup {
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(com.gabriel.hogwartsmod.registry.ModItems.ENVELOPE.get(),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HogwartsMod.MOD_ID, "selada"),
                 (stack, level, entity, seed) -> com.gabriel.hogwartsmod.mail.LetterItem.isSealed(stack) ? 1f : 0f));
+        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(com.gabriel.hogwartsmod.registry.ModItems.MARAUDERS_MAP.get(),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HogwartsMod.MOD_ID, "aberto"),
+                (stack, level, entity, seed) -> com.gabriel.hogwartsmod.artifact.MaraudersMapItem.isOpen(stack) ? 1f : 0f));
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(com.gabriel.hogwartsmod.registry.ModItems.WAND.get(),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HogwartsMod.MOD_ID, "modelo"), (stack, level, entity, seed) -> wandModel(stack)));
         event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(com.gabriel.hogwartsmod.registry.ModItems.PACOTE.get(),
@@ -72,6 +75,7 @@ public final class ClientSetup {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "creature_health", com.gabriel.hogwartsmod.client.creature.ClientCreatures.INSTANCE);
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "lives", LivesHud.INSTANCE);
         event.registerAboveAll("duel_cue", DuelCueHud.INSTANCE);
+        event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "artifacts", com.gabriel.hogwartsmod.client.artifact.ClientArtifacts.OVERLAY);
     }
 
     @SubscribeEvent
@@ -166,5 +170,6 @@ public final class ClientSetup {
         event.register(ModKeys.DODGE);
         event.register(ModKeys.APPARATE);
         event.register(ModKeys.BROOM_DISMOUNT);
+        event.register(ModKeys.CLOAK);
     }
 }

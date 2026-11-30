@@ -27,6 +27,15 @@ public final class ModItems {
     public static final RegistryObject<Item> BROOM_CARGO = ITEMS.register("vassoura_carga",
             () -> new BroomItem(BroomType.CARGO, new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> INVISIBILITY_CLOAK = ITEMS.register("capa_invisibilidade",
+            () -> new com.gabriel.hogwartsmod.artifact.CloakItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    public static final RegistryObject<Item> TIME_TURNER = ITEMS.register("vira_tempo",
+            () -> new com.gabriel.hogwartsmod.artifact.TimeTurnerItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+
+    public static final RegistryObject<Item> MARAUDERS_MAP = ITEMS.register("mapa_maroto",
+            () -> new com.gabriel.hogwartsmod.artifact.MaraudersMapItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
+
     public static final RegistryObject<Item> FEIXE_CERDAS = ITEMS.register("feixe_cerdas", () -> new Item(new Item.Properties()));
 
     public static final java.util.Map<com.gabriel.hogwartsmod.wand.WandWood, RegistryObject<Item>> BROOM_HANDLES = new java.util.EnumMap<>(com.gabriel.hogwartsmod.wand.WandWood.class);

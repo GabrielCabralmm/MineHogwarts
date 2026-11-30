@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "hogwartsmod:item/mapa_maroto"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "hogwartsmod:aberto": 1
+      },
+      "model": "hogwartsmod:item/mapa_maroto_aberto"
+    }
+  ]
+}

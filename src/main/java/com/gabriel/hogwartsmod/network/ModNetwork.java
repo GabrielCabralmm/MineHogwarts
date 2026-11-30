@@ -128,6 +128,12 @@ public final class ModNetwork {
                 .encoder(SaveMissionNpcPacket::encode).decoder(SaveMissionNpcPacket::decode).consumerMainThread(SaveMissionNpcPacket::handle).add();
         CHANNEL.messageBuilder(RemoveNpcPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(RemoveNpcPacket::encode).decoder(RemoveNpcPacket::decode).consumerMainThread(RemoveNpcPacket::handle).add();
+        CHANNEL.messageBuilder(com.gabriel.hogwartsmod.artifact.CloakTogglePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.gabriel.hogwartsmod.artifact.CloakTogglePacket::encode).decoder(com.gabriel.hogwartsmod.artifact.CloakTogglePacket::decode)
+                .consumerMainThread(com.gabriel.hogwartsmod.artifact.CloakTogglePacket::handle).add();
+        CHANNEL.messageBuilder(com.gabriel.hogwartsmod.artifact.MapPhrasePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(com.gabriel.hogwartsmod.artifact.MapPhrasePacket::encode).decoder(com.gabriel.hogwartsmod.artifact.MapPhrasePacket::decode)
+                .consumerMainThread(com.gabriel.hogwartsmod.artifact.MapPhrasePacket::handle).add();
     }
 
     public static void playAnimation(ServerPlayer player, String animation) {

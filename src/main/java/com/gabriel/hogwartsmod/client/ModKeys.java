@@ -22,6 +22,9 @@ public final class ModKeys {
     public static final KeyMapping BROOM_DISMOUNT = new KeyMapping("key.hogwartsmod.broom_dismount",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, CATEGORY);
 
+    public static final KeyMapping CLOAK = new KeyMapping("key.hogwartsmod.cloak",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, CATEGORY);
+
     private ModKeys() {
     }
 

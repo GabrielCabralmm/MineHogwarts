@@ -22,14 +22,14 @@ import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
 
-final class HudPaint {
-    static final Color INK = new Color(58, 36, 20);
-    static final Color CREAM = new Color(240, 226, 192);
-    static final Color GOLD = new Color(214, 166, 60);
-    static final Color GOLD_LIGHT = new Color(250, 222, 140);
-    static final Color GOLD_DARK = new Color(122, 82, 26);
-    static final Color LEATHER = new Color(70, 44, 26);
-    static final Color LEATHER_DARK = new Color(38, 24, 14);
+public final class HudPaint {
+    public static final Color INK = new Color(58, 36, 20);
+    public static final Color CREAM = new Color(240, 226, 192);
+    public static final Color GOLD = new Color(214, 166, 60);
+    public static final Color GOLD_LIGHT = new Color(250, 222, 140);
+    public static final Color GOLD_DARK = new Color(122, 82, 26);
+    public static final Color LEATHER = new Color(70, 44, 26);
+    public static final Color LEATHER_DARK = new Color(38, 24, 14);
     private static final Map<String, BufferedImage> ICONS = new HashMap<>();
 
     private HudPaint() {
@@ -37,7 +37,7 @@ final class HudPaint {
 
     // -- Peças
 
-    static void band(Graphics2D g, float x, float y, float w, float h, float alpha) {
+    public static void band(Graphics2D g, float x, float y, float w, float h, float alpha) {
         RoundRectangle2D outer = new RoundRectangle2D.Float(x, y, w, h, h * 0.55f, h * 0.55f);
         g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
         g.setColor(new Color(0, 0, 0, 70));
@@ -55,7 +55,7 @@ final class HudPaint {
         stud(g, x + w - 2.4f, y + h / 2, 1.1f);
     }
 
-    static void stud(Graphics2D g, float cx, float cy, float r) {
+    public static void stud(Graphics2D g, float cx, float cy, float r) {
         Path2D d = new Path2D.Float();
         d.moveTo(cx, cy - r * 1.3f);
         d.lineTo(cx + r, cy);
@@ -66,7 +66,7 @@ final class HudPaint {
         g.fill(d);
     }
 
-    static void socket(Graphics2D g, float cx, float cy, float r, boolean active) {
+    public static void socket(Graphics2D g, float cx, float cy, float r, boolean active) {
         if (active) {
             g.setPaint(new RadialGradientPaint(cx, cy, r * 1.7f, new float[]{0.55f, 1f},
                     new Color[]{new Color(255, 214, 110, 170), new Color(255, 214, 110, 0)}));
@@ -80,7 +80,7 @@ final class HudPaint {
         g.draw(new Ellipse2D.Float(cx - r, cy - r, r * 2, r * 2));
     }
 
-    static void emptySlot(Graphics2D g, float cx, float cy, float r) {
+    public static void emptySlot(Graphics2D g, float cx, float cy, float r) {
         g.setStroke(new BasicStroke(0.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[]{1f, 1.2f}, 0));
         g.setColor(new Color(150, 110, 56, 150));
         g.draw(new Ellipse2D.Float(cx - r * 0.62f, cy - r * 0.62f, r * 1.24f, r * 1.24f));
@@ -93,7 +93,7 @@ final class HudPaint {
         g.draw(plus);
     }
 
-    static void icon(Graphics2D g, ResourceLocation texture, float cx, float cy, float r, double scale, boolean dim) {
+    public static void icon(Graphics2D g, ResourceLocation texture, float cx, float cy, float r, double scale, boolean dim) {
         int px = Math.max(1, (int) Math.round(r * 2 * scale));
         BufferedImage img = ICONS.computeIfAbsent(texture + "|" + px, k -> scaled(HiRes.loadSource(texture), px));
         if (img == null) {
@@ -109,7 +109,7 @@ final class HudPaint {
         ig.dispose();
     }
 
-    static void cooldown(Graphics2D g, float cx, float cy, float r, float fraction, String seconds) {
+    public static void cooldown(Graphics2D g, float cx, float cy, float r, float fraction, String seconds) {
         Graphics2D cg = (Graphics2D) g.create();
         cg.setClip(new Ellipse2D.Float(cx - r, cy - r, r * 2, r * 2));
         cg.setColor(new Color(16, 10, 6, 150));
@@ -122,7 +122,7 @@ final class HudPaint {
         outlined(g, seconds, HiRes.Style.BOLD, r * 0.95f, cx, cy, Color.WHITE, true);
     }
 
-    static void outlined(Graphics2D g, String text, HiRes.Style style, float size, float x, float y, Color color, boolean center) {
+    public static void outlined(Graphics2D g, String text, HiRes.Style style, float size, float x, float y, Color color, boolean center) {
         java.awt.Font font = HiRes.font(style, size);
         FontRenderContext frc = g.getFontRenderContext();
         GlyphVector gv = font.createGlyphVector(frc, text);
@@ -137,11 +137,11 @@ final class HudPaint {
         g.fill(shape);
     }
 
-    static float textWidth(Graphics2D g, String text, HiRes.Style style, float size) {
+    public static float textWidth(Graphics2D g, String text, HiRes.Style style, float size) {
         return (float) HiRes.font(style, size).getStringBounds(text, g.getFontRenderContext()).getWidth();
     }
 
-    static void ribbon(Graphics2D g, float x, float y, float w, float h) {
+    public static void ribbon(Graphics2D g, float x, float y, float w, float h) {
         float notch = h * 0.42f;
         Path2D p = new Path2D.Float();
         p.moveTo(x, y);
@@ -164,7 +164,7 @@ final class HudPaint {
         g.draw(new java.awt.geom.Line2D.Float(x + notch, y + h - 1.2f, x + w - notch - 0.4f, y + h - 1.2f));
     }
 
-    static void bar(Graphics2D g, float x, float y, float w, float h, float fraction, Color light, Color mid, Color dark, float shimmer) {
+    public static void bar(Graphics2D g, float x, float y, float w, float h, float fraction, Color light, Color mid, Color dark, float shimmer) {
         RoundRectangle2D track = new RoundRectangle2D.Float(x, y, w, h, h, h);
         g.setPaint(new GradientPaint(0, y, new Color(14, 8, 4), 0, y + h, new Color(44, 28, 16)));
         g.fill(track);
@@ -197,7 +197,7 @@ final class HudPaint {
         }
     }
 
-    static void gem(Graphics2D g, float cx, float cy, float r, Color light, Color dark) {
+    public static void gem(Graphics2D g, float cx, float cy, float r, Color light, Color dark) {
         Path2D d = new Path2D.Float();
         d.moveTo(cx, cy - r * 1.25f);
         d.lineTo(cx + r, cy);
@@ -220,7 +220,7 @@ final class HudPaint {
         g.fill(shine);
     }
 
-    static void keycap(Graphics2D g, String key, float x, float y, float h) {
+    public static void keycap(Graphics2D g, String key, float x, float y, float h) {
         float w = Math.max(h, textWidth(g, key, HiRes.Style.BOLD, h * 0.72f) + h * 0.5f);
         RoundRectangle2D cap = new RoundRectangle2D.Float(x, y, w, h, h * 0.4f, h * 0.4f);
         g.setColor(new Color(0, 0, 0, 90));
@@ -237,11 +237,11 @@ final class HudPaint {
         g.fill(gv.getOutline((float) (x + w / 2 - b.getCenterX()), (float) (y + h / 2 - b.getCenterY())));
     }
 
-    static float keycapWidth(Graphics2D g, String key, float h) {
+    public static float keycapWidth(Graphics2D g, String key, float h) {
         return Math.max(h, textWidth(g, key, HiRes.Style.BOLD, h * 0.72f) + h * 0.5f);
     }
 
-    static void text(Graphics2D g, String text, HiRes.Style style, float size, float x, float baseline, Color color) {
+    public static void text(Graphics2D g, String text, HiRes.Style style, float size, float x, float baseline, Color color) {
         g.setFont(HiRes.font(style, size));
         g.setColor(color);
         g.drawString(text, x, baseline);

@@ -35,6 +35,23 @@ public final class ClientFxState {
         long arriveStart = -1000;
         boolean arrivalAnimation;
         boolean whoosh;
+        boolean timeTurn;
+        long timeTurnStart;
+        long timeTurnEnd = -1000;
+    }
+
+    public static float timeTurnProgress(int entityId, float partialTick) {
+        State state = STATES.get(entityId);
+        ClientLevel level = Minecraft.getInstance().level;
+        if (state == null || level == null) {
+            return -1f;
+        }
+        float now = level.getGameTime() + partialTick;
+        if (state.timeTurn) {
+            return Math.min(1f, (now - state.timeTurnStart) / 8f);
+        }
+        float fade = 1f - (now - state.timeTurnEnd) / 14f;
+        return fade > 0 && fade <= 1 ? fade : -1f;
     }
 
     private static void animate(int entityId, String animation) {
@@ -122,6 +139,14 @@ public final class ClientFxState {
                 state.dodge = value;
                 if (value) {
                     state.dodgeStart = now;
+                }
+            }
+            case TIME_TURN -> {
+                state.timeTurn = value;
+                if (value) {
+                    state.timeTurnStart = now;
+                } else {
+                    state.timeTurnEnd = now;
                 }
             }
             case SHIELD_HIT -> {

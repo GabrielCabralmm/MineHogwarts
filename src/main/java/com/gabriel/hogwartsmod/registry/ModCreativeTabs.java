@@ -25,6 +25,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BROOM_STANDARD.get());
                         output.accept(ModBlocks.BANCADA_VASSOURAS_ITEM.get());
                         output.accept(ModItems.FEIXE_CERDAS.get());
+                        output.accept(ModItems.INVISIBILITY_CLOAK.get());
+                        output.accept(ModItems.TIME_TURNER.get());
+                        output.accept(ModItems.MARAUDERS_MAP.get());
                         ModItems.BROOM_HANDLES.values().forEach(handle -> output.accept(handle.get()));
                         output.accept(ModItems.ZONE_WAND.get());
                         output.accept(ModItems.SORTING_HAT.get());

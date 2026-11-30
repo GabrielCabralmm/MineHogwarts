@@ -28,6 +28,7 @@ public class WandItem extends Item {
         if (data == null) {
             return InteractionResultHolder.pass(stack);
         }
+        com.gabriel.hogwartsmod.artifact.Cloak.reveal(player);
         if (player.getVehicle() instanceof com.gabriel.hogwartsmod.entity.FlyingMount) {
             notify(player, level, Component.translatable("message.hogwartsmod.no_cast_flying"));
             return InteractionResultHolder.fail(stack);
